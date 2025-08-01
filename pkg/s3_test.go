@@ -94,6 +94,74 @@ func Test_getLabels(t *testing.T) {
 			wantErr: false,
 		},
 		{
+			name: "s3_alb_connection_log",
+			args: args{
+				record: events.S3EventRecord{
+					AWSRegion: "us-east-2",
+					S3: events.S3Entity{
+						Bucket: events.S3Bucket{
+							Name: "connection_logs_test",
+							OwnerIdentity: events.S3UserIdentity{
+								PrincipalID: "test",
+							},
+						},
+						Object: events.S3Object{
+							Key: "my-bucket/ConnectionLogs/AWSLogs/123456789012/elasticloadbalancing/us-east-2/2022/01/24/conn_log_123456789012_elasticloadbalancing_us-east-2_app.my-loadbalancer.b13ea9d19f16d015_20220124T0000Z_172.160.001.192_2et2e1mx.log.gz",
+						},
+					},
+				},
+			},
+			want: map[string]string{
+				"account_id":    "123456789012",
+				"bucket":        "connection_logs_test",
+				"bucket_owner":  "test",
+				"bucket_region": "us-east-2",
+				"day":           "24",
+				"key":           "my-bucket/ConnectionLogs/AWSLogs/123456789012/elasticloadbalancing/us-east-2/2022/01/24/conn_log_123456789012_elasticloadbalancing_us-east-2_app.my-loadbalancer.b13ea9d19f16d015_20220124T0000Z_172.160.001.192_2et2e1mx.log.gz",
+				"month":         "01",
+				"region":        "us-east-2",
+				"lb_type":       LbAlbType,
+				"src":           "my-loadbalancer.b13ea9d19f16d015",
+				"type":          LbConnectionLogType,
+				"year":          "2022",
+			},
+			wantErr: false,
+		},
+		{
+			name: "s3_nlb_connection_log",
+			args: args{
+				record: events.S3EventRecord{
+					AWSRegion: "us-west-2",
+					S3: events.S3Entity{
+						Bucket: events.S3Bucket{
+							Name: "nlb_connection_logs_test",
+							OwnerIdentity: events.S3UserIdentity{
+								PrincipalID: "test",
+							},
+						},
+						Object: events.S3Object{
+							Key: "my-bucket/ConnectionLogs/AWSLogs/123456789012/elasticloadbalancing/us-west-2/2016/05/01/conn_log_123456789012_elasticloadbalancing_us-west-2_net.my-loadbalancer.1234567890abcdef_20160501T2340Z_172.160.001.192_2soosksi.log.gz",
+						},
+					},
+				},
+			},
+			want: map[string]string{
+				"account_id":    "123456789012",
+				"bucket":        "nlb_connection_logs_test",
+				"bucket_owner":  "test",
+				"bucket_region": "us-west-2",
+				"day":           "01",
+				"key":           "my-bucket/ConnectionLogs/AWSLogs/123456789012/elasticloadbalancing/us-west-2/2016/05/01/conn_log_123456789012_elasticloadbalancing_us-west-2_net.my-loadbalancer.1234567890abcdef_20160501T2340Z_172.160.001.192_2soosksi.log.gz",
+				"month":         "05",
+				"region":        "us-west-2",
+				"lb_type":       LbNlbType,
+				"src":           "my-loadbalancer.1234567890abcdef",
+				"type":          LbConnectionLogType,
+				"year":          "2016",
+			},
+			wantErr: false,
+		},
+		{
 			name: "s3_guardduty",
 			args: args{
 				record: events.S3EventRecord{
